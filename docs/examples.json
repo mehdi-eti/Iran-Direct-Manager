@@ -1,0 +1,6 @@
+[
+  {"id":"d43671dc-78db-424e-96fa-8911db73101b","name":"Example website","type":"domain","match":"example.com","action":"direct","enabled":false,"priority":100,"description":"Example Direct override"},
+  {"id":"68c6e037-c249-4b13-949a-ee3de7198c88","name":"Bank example","type":"domain","match":"bank.ir","action":"vpn","enabled":false,"priority":100,"description":"Example VPN override"},
+  {"id":"851597ca-242d-4108-89fb-022a34bc3ddd","name":"Resolver address","type":"ip","match":"8.8.8.8","action":"direct","enabled":false,"priority":100,"description":"Example exact IP"},
+  {"id":"163818f7-86f3-4928-a68f-afc369ab3e95","name":"Resolver subnet","type":"cidr","match":"1.1.1.0/24","action":"vpn","enabled":false,"priority":100,"description":"Example CIDR"}
+]

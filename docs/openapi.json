@@ -1,0 +1,1085 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Iran Direct Manager local REST API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Windows local IPC only"
+    }
+  ],
+  "paths": {
+    "/dashboard": {
+      "get": {
+        "summary": "Dashboard state",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Engine and TUN status",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/statistics": {
+      "get": {
+        "summary": "Traffic measurement availability",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/rules": {
+      "get": {
+        "summary": "List ordered rules",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a rule",
+        "responses": {
+          "201": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rule"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules/{id}": {
+      "get": {
+        "summary": "Get a rule",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update a rule",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rule"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a rule",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/rules/{id}/toggle": {
+      "patch": {
+        "summary": "Toggle rule status",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/rules/validate": {
+      "post": {
+        "summary": "Normalize a rule and identify conflicts",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rule"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules/reorder": {
+      "post": {
+        "summary": "Update numeric priorities",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "priorities": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules/bulk": {
+      "post": {
+        "summary": "Enable disable or delete selected rules",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "action": {
+                    "enum": [
+                      "enable",
+                      "disable",
+                      "delete"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules/import": {
+      "post": {
+        "summary": "Preview or add JSON or CSV rules",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "enum": [
+                      "json",
+                      "csv"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "confirm": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules/export": {
+      "get": {
+        "summary": "Export all rules",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/countries": {
+      "get": {
+        "summary": "List supported ISO country codes",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/countries/rules": {
+      "get": {
+        "summary": "List country policies",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace country policies",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/countries/update": {
+      "post": {
+        "summary": "Refresh country allocation files",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wireguard/status": {
+      "get": {
+        "summary": "Get selected profile and engine status",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/wireguard/tunnels": {
+      "get": {
+        "summary": "List imported profiles",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/wireguard/import": {
+      "post": {
+        "summary": "Import a single-peer WireGuard profile",
+        "responses": {
+          "201": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "config": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wireguard/selection": {
+      "put": {
+        "summary": "Select an imported profile",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wireguard/connect": {
+      "post": {
+        "summary": "Start routing with the selected profile",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/wireguard/disconnect": {
+      "post": {
+        "summary": "Stop routing",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/engine/status": {
+      "get": {
+        "summary": "Get the engine and adapter status",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/engine/start": {
+      "post": {
+        "summary": "Start the engine",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/engine/stop": {
+      "post": {
+        "summary": "Stop the engine",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/engine/restart": {
+      "post": {
+        "summary": "Restart the engine",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/engine/reload": {
+      "post": {
+        "summary": "Reapply engine configuration",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/dns/settings": {
+      "get": {
+        "summary": "Get resolver settings",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      },
+      "put": {
+        "summary": "Set resolver settings",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "system",
+                      "vpn",
+                      "custom",
+                      "direct"
+                    ]
+                  },
+                  "server": {
+                    "type": "string"
+                  },
+                  "directServer": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dns/flush": {
+      "post": {
+        "summary": "Clear the active sing-box DNS cache",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/dns/status": {
+      "get": {
+        "summary": "Get resolver policy and verification status",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/diagnostics/route": {
+      "post": {
+        "summary": "Predict routing for a destination",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "destination": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/diagnostics/dns": {
+      "post": {
+        "summary": "Inspect DNS lookup information",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "destination": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/diagnostics/network": {
+      "get": {
+        "summary": "List Windows adapters",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/logs": {
+      "get": {
+        "summary": "Read activity",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/logs/export": {
+      "get": {
+        "summary": "Export activity as JSON",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "summary": "Get preferences",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      },
+      "put": {
+        "summary": "Save preferences",
+        "responses": {
+          "200": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "enum": [
+                      "en",
+                      "fa"
+                    ]
+                  },
+                  "defaultOutbound": {
+                    "enum": [
+                      "direct",
+                      "vpn",
+                      "block"
+                    ]
+                  },
+                  "autoStart": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/changes": {
+      "get": {
+        "summary": "Wait for an application change or heartbeat",
+        "responses": {
+          "204": {
+            "description": "Request completed"
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          },
+          "403": {
+            "description": "Untrusted origin"
+          }
+        }
+      }
+    },
+    "/settings/backup": {
+      "get": {
+        "summary": "Export the policy, DNS settings, and preferences",
+        "responses": {
+          "200": {
+            "description": "Request completed",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          }
+        }
+      }
+    },
+    "/settings/restore": {
+      "post": {
+        "summary": "Replace policy, DNS settings, and preferences from a backup",
+        "responses": {
+          "200": {
+            "description": "Request completed",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "rules",
+                  "defaultOutbound",
+                  "dns",
+                  "language",
+                  "autoStart"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "Subscribe to state changes over authenticated local IPC",
+        "responses": {
+          "200": {
+            "description": "Request completed",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "400": {
+            "description": "Invalid request or configuration"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Rule": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "match",
+          "action",
+          "enabled",
+          "priority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "ip",
+              "cidr",
+              "domain",
+              "suffix",
+              "keyword",
+              "country"
+            ]
+          },
+          "match": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "vpn",
+              "direct",
+              "block"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
