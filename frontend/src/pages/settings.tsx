@@ -158,7 +158,7 @@ export function Settings({ configuration }: { configuration: Configuration }) {
         <div className="form-actions"><Button type="submit" variant="primary" disabled={operation.isPending}>{t('Save settings','ذخیره تنظیمات')}</Button></div>
       </form>
     </Card><Card title={t('Application lifecycle','چرخه برنامه')}><div className="stack">
-      <p className="subtle">{t('Installed routing continues after the window closes. A portable session stops when its window exits.','مسیریابی نصب‌شده با بستن پنجره ادامه می‌یابد. نشست قابل‌حمل با خروج متوقف می‌شود.')}</p>
+      <p className="subtle">{t('Closing or minimizing keeps the app in the notification area. Exiting stops portable routing; installed routing continues in the service.','با بستن یا کوچک‌کردن پنجره، برنامه در ناحیه اعلان فعال می‌ماند. خروج، مسیریابی قابل‌حمل را متوقف می‌کند؛ مسیریابی نسخه نصب‌شده در سرویس ادامه می‌یابد.')}</p>
       <div className="row"><Button onClick={() => void window.go?.main.Desktop.Exit()}>{t('Exit window','خروج از پنجره')}</Button><Button onClick={() => operation.mutate(async () => {await api('/engine/stop','POST');await window.go?.main.Desktop.Exit()})}>{t('Stop routing and exit','توقف مسیریابی و خروج')}</Button></div>
     </div></Card>
     <Card title={t('Configuration backup','پشتیبان پیکربندی')}><div className="stack">
