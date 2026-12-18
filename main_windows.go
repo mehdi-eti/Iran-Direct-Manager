@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"embed"
+	"encoding/json"
 	"errors"
 	"io"
 	"io/fs"
@@ -11,9 +12,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
+	"sync/atomic"
+	"time"
 
 	"directmanager/internal/host"
+	"github.com/getlantern/systray"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
@@ -23,11 +28,16 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed tray.ico
+var trayIcon []byte
+
 type Desktop struct {
-	context context.Context
-	local   *host.Host
-	failure error
-	client  *http.Client
+	context   context.Context
+	local     *host.Host
+	failure   error
+	client    *http.Client
+	quitting  atomic.Bool
+	trayReady atomic.Bool
 }
 type Response struct {
 	Status int    `json:"status"`
@@ -64,9 +74,102 @@ func (d *Desktop) Request(method, path, body string) Response {
 }
 func (d *Desktop) startup(ctx context.Context) {
 	d.context = ctx
+	go func() {
+		goruntime.LockOSThread()
+		defer goruntime.UnlockOSThread()
+		systray.Run(d.setupTray, func() {})
+	}()
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if d.trayReady.Load() && runtime.WindowIsMinimised(ctx) {
+					runtime.WindowHide(ctx)
+				}
+			}
+		}
+	}()
 }
 func (d *Desktop) Exit() {
+	d.quitting.Store(true)
 	runtime.Quit(d.context)
+}
+
+func (d *Desktop) beforeClose(ctx context.Context) bool {
+	if d.quitting.Load() || !d.trayReady.Load() {
+		return false
+	}
+	runtime.WindowHide(ctx)
+	return true
+}
+
+func (d *Desktop) setupTray() {
+	systray.SetIcon(trayIcon)
+	systray.SetTooltip("Iran Direct Manager")
+	status := systray.AddMenuItem("Status: checking...", "Routing engine status")
+	status.Disable()
+	systray.AddSeparator()
+	open := systray.AddMenuItem("Open Iran Direct Manager", "Show the application")
+	start := systray.AddMenuItem("Start routing", "Start the routing engine")
+	stop := systray.AddMenuItem("Stop routing", "Stop the routing engine")
+	systray.AddSeparator()
+	exit := systray.AddMenuItem("Exit", "Exit the desktop application")
+	d.trayReady.Store(true)
+
+	refresh := func() {
+		response := d.Request("GET", "/api/v1/engine/status", "")
+		var state struct {
+			Running bool `json:"running"`
+		}
+		if response.Status != http.StatusOK || json.Unmarshal([]byte(response.Body), &state) != nil {
+			status.SetTitle("Status: unavailable")
+			start.Disable()
+			stop.Disable()
+			return
+		}
+		if state.Running {
+			status.SetTitle("Status: active")
+			start.Disable()
+			stop.Enable()
+		} else {
+			status.SetTitle("Status: inactive")
+			start.Enable()
+			stop.Disable()
+		}
+	}
+	refresh()
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-d.context.Done():
+			return
+		case <-ticker.C:
+			refresh()
+		case <-open.ClickedCh:
+			runtime.WindowShow(d.context)
+			runtime.WindowUnminimise(d.context)
+		case <-start.ClickedCh:
+			if result := d.Request("POST", "/api/v1/engine/start", "{}"); result.Status != http.StatusOK {
+				runtime.WindowShow(d.context)
+				runtime.WindowUnminimise(d.context)
+			}
+			refresh()
+		case <-stop.ClickedCh:
+			if result := d.Request("POST", "/api/v1/engine/stop", "{}"); result.Status != http.StatusOK {
+				runtime.WindowShow(d.context)
+				runtime.WindowUnminimise(d.context)
+			}
+			refresh()
+		case <-exit.ClickedCh:
+			d.Exit()
+			return
+		}
+	}
 }
 
 type ProfileFile struct {
@@ -124,7 +227,9 @@ func main() {
 		BackgroundColour: options.NewRGB(16, 19, 24),
 		AssetServer:      &assetserver.Options{Assets: frontend},
 		OnStartup:        d.startup,
+		OnBeforeClose:    d.beforeClose,
 		OnShutdown: func(context.Context) {
+			systray.Quit()
 			if d.local != nil {
 				_ = d.local.Close()
 			}

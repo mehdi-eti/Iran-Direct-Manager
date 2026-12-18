@@ -51,7 +51,7 @@ Go and Node.js are not required to run the installed or portable application.
 2. Keep the extracted files together, including `portable.flag` and `wintun.dll` alongside the executable.
 3. Right-click `IranDirectManager.exe` and select **Run as administrator**.
 
-Closing the portable application stops its routing session. Previously built packages may not include recent changes in the source tree.
+Closing or minimizing the window keeps the application in the Windows notification area. Right-click its icon to reopen the window, control routing, or exit. Exiting the portable application stops its routing session; exiting the installed desktop leaves the Windows service running. Previously built packages may not include recent changes in the source tree.
 
 ## Connect WireGuard
 
