@@ -5,6 +5,7 @@ import { Badge, Button, Card, ErrorBox } from '../components/ui'
 import { api, type Action, type Dashboard as DashboardData, type Event } from '../lib/api'
 import { countryName, localDate, useText } from '../lib/i18n'
 import { useOperation } from '../lib/use-operation'
+import { formatBytes, useStatistics } from './traffic'
 
 export function PageHead({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return <div className="page-head"><div><h1>{title}</h1><p className="subtle">{description}</p></div>{children}</div>
@@ -24,6 +25,7 @@ export function EventList({ events }: { events: Event[] }) {
 export function Dashboard({ data }: { data: DashboardData }) {
   const t = useText()
   const operation = useOperation()
+  const statistics = useStatistics()
   const { configuration: config, engine, geo } = data
   const tunnel = config.tunnels.find(tunnel => tunnel.id === config.tunnelId)
   const iran = config.rules.find(rule => rule.type === 'country' && rule.match === 'IR' && rule.enabled)
@@ -65,8 +67,11 @@ export function Dashboard({ data }: { data: DashboardData }) {
         {geo.length ? <div className="scroll-list">{geo.map(db => <div key={db.code} className="metric"><div><strong>{countryName(db.code)}</strong><div><small>{t('Updated', 'به‌روزرسانی')} {localDate(db.updated)}</small></div></div><div><Badge>IPv4 {db.ipv4}</Badge> <Badge>IPv6 {db.ipv6}</Badge></div></div>)}</div>
           : <p className="empty">{t('No country database loaded.', 'پایگاه داده‌ای بارگیری نشده است.')}</p>}
       </Card>
-      <Card title={t('Network statistics', 'آمار شبکه')} extra={<ArrowDownUp size={17} className="subtle"/>}>
-        {[[t('Total traffic', 'کل ترافیک')],[t('Download / upload speed', 'سرعت دریافت / ارسال')],[t('VPN / direct traffic', 'ترافیک VPN / مستقیم')]].map(([label]) => <Metric key={label} label={label}><span className="subtle">{t('Unavailable', 'در دسترس نیست')}</span></Metric>)}
+      <Card title={t('Network statistics', 'آمار شبکه')} extra={<Link className="button button-ghost" to="/traffic" aria-label={t('Open network usage', 'باز کردن مصرف شبکه')}><ArrowDownUp size={17}/><ArrowUpRight size={14}/></Link>}>
+        <Metric label={t('Total traffic', 'کل ترافیک')}><span dir="ltr">{formatBytes(statistics.data?.total)}</span></Metric>
+        <Metric label={t('Download / upload speed', 'سرعت دریافت / ارسال')}><span dir="ltr">{formatBytes(statistics.data?.download, '/s')} / {formatBytes(statistics.data?.upload, '/s')}</span></Metric>
+        <Metric label={t('VPN / direct traffic', 'ترافیک VPN / مستقیم')}><span dir="ltr">{formatBytes(statistics.data?.vpn)} / {formatBytes(statistics.data?.direct)}</span></Metric>
+        <small>{statistics.isError ? t('Could not load traffic statistics.', 'دریافت آمار ترافیک ناموفق بود.') : t('Traffic routed through the engine', 'ترافیک عبوری از موتور مسیریابی')}</small>
       </Card>
       <Card title={t('Recent activity', 'فعالیت اخیر')} extra={<Link className="button button-ghost" to="/logs" aria-label={t('Open logs', 'باز کردن گزارش‌ها')}><ArrowUpRight size={17}/></Link>}><EventList events={config.events.slice(-4).reverse()}/></Card>
     </div>

@@ -28,6 +28,7 @@ import (
 )
 
 type Runtime struct {
+	traffic   trafficTracker
 	instance  *box.Box
 	dnsRouter adapter.DNSRouter
 	cancel    context.CancelFunc
@@ -128,6 +129,7 @@ func (r *Runtime) Start(config []byte) error {
 	if err != nil {
 		return err
 	}
+	instance.Router().AppendTracker(&r.traffic)
 	if instance.Start() != nil {
 		_ = instance.Close()
 		cancel()

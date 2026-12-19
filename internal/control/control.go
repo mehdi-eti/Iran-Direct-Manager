@@ -26,13 +26,17 @@ type Runtime interface {
 	Stop() error
 }
 type App struct {
-	mu          sync.Mutex
-	update      sync.Mutex
-	db          *state.Store
-	data        state.Data
-	engine      Runtime
-	revision    chan struct{}
-	wantRouting bool
+	mu                             sync.Mutex
+	update                         sync.Mutex
+	db                             *state.Store
+	data                           state.Data
+	engine                         Runtime
+	revision                       chan struct{}
+	wantRouting                    bool
+	trafficLast                    engine.TrafficCounters
+	trafficAt                      time.Time
+	trafficUpload, trafficDownload float64
+	trafficErr                     error
 }
 
 func New(db *state.Store, runtime Runtime) (*App, error) {
@@ -203,7 +207,9 @@ func (a *App) recoverTUN() {
 func (a *App) Close() error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return errors.Join(a.engine.Stop(), a.db.Close())
+	err := a.engine.Stop()
+	a.sampleTraffic(time.Now())
+	return errors.Join(err, a.trafficErr, a.db.Close())
 }
 func (a *App) AutoStart() {
 	a.mu.Lock()
@@ -233,6 +239,23 @@ func (a *App) Update(ctx context.Context, code string) error {
 func (a *App) Background(ctx context.Context) {
 	refresh := time.NewTicker(time.Minute)
 	defer refresh.Stop()
+	traffic := time.NewTicker(time.Second)
+	defer traffic.Stop()
+	trafficDone := make(chan struct{})
+	go func() {
+		defer close(trafficDone)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-traffic.C:
+				a.mu.Lock()
+				a.sampleTraffic(time.Now())
+				a.mu.Unlock()
+			}
+		}
+	}()
+	defer func() { <-trafficDone }()
 	retry := make(map[string]time.Time)
 	delays := make(map[string]time.Duration)
 	var lastNetwork string

@@ -105,8 +105,12 @@ func New(a *control.App) http.Handler {
 	})
 	get("/status", func(_ state.Data, s engine.Status) any { return s })
 	get("/engine/status", func(_ state.Data, s engine.Status) any { return s })
-	get("/statistics", func(_ state.Data, _ engine.Status) any {
-		return map[string]any{"total": nil, "download": nil, "upload": nil, "vpn": nil, "direct": nil}
+	e.GET(prefix+"/statistics", func(c *echo.Context) error {
+		stats, err := a.Statistics()
+		if err != nil {
+			return c.JSON(500, map[string]string{"error": "Could not read traffic history"})
+		}
+		return c.JSON(200, stats)
 	})
 	get("/rules", func(d state.Data, _ engine.Status) any { return rules.Sorted(d.Rules) })
 	get("/countries", func(_ state.Data, _ engine.Status) any { return rules.Countries() })

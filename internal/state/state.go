@@ -95,6 +95,9 @@ func Open(path string) (*Store, error) {
 		}
 	}
 	if err == nil {
+		_, err = tx.Exec(`CREATE TABLE IF NOT EXISTS traffic_daily (day TEXT PRIMARY KEY, direct_upload INTEGER NOT NULL DEFAULT 0, direct_download INTEGER NOT NULL DEFAULT 0, vpn_upload INTEGER NOT NULL DEFAULT 0, vpn_download INTEGER NOT NULL DEFAULT 0)`)
+	}
+	if err == nil {
 		err = tx.Commit()
 	}
 	if err != nil {

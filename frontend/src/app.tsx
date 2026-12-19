@@ -6,11 +6,13 @@ import { api, dashboardKey, type Dashboard as DashboardData } from './lib/api'
 import { Language, useText } from './lib/i18n'
 import { Badge, Button, ErrorBox } from './components/ui'
 import { Dashboard } from './pages/dashboard'
+import { Traffic } from './pages/traffic'
 import { Routing } from './pages/rules'
 import { About, Countries, DNSPage, Diagnostics, Logs, Settings, WireGuard } from './pages/settings'
 
 const navigation = [
   ['/', 'Dashboard', 'داشبورد', LayoutDashboard],
+  ['/traffic', 'Network Usage', 'مصرف شبکه', Activity],
   ['/rules', 'Routing Rules', 'قوانین مسیریابی', RouteIcon],
   ['/countries', 'Country Routing', 'مسیریابی کشور', Globe2],
   ['/wireguard', 'WireGuard', 'وایرگارد', ShieldCheck],
@@ -30,7 +32,7 @@ function Shell({ data, error, retry }: { data?: DashboardData; error: unknown; r
       <nav className="nav" aria-label={t('Main navigation', 'پیمایش اصلی')}>
         {navigation.map(([href, en, fa, Icon], index) => <div key={href}>
           {index === 0 && <div className="nav-caption">{t('Workspace', 'محیط کار')}</div>}
-          {index === 7 && <div className="nav-caption">{t('Application', 'برنامه')}</div>}
+          {href === '/settings' && <div className="nav-caption">{t('Application', 'برنامه')}</div>}
           <NavLink to={href} end title={t(en, fa)} aria-label={t(en, fa)}><Icon size={17}/><span>{t(en, fa)}</span></NavLink>
         </div>)}
       </nav>
@@ -42,6 +44,7 @@ function Shell({ data, error, retry }: { data?: DashboardData; error: unknown; r
         {error ? <><ErrorBox error={error}/><Button onClick={retry}>{t('Retry', 'تلاش دوباره')}</Button></> : !data ? <p role="status">{t('Loading application state…', 'در حال بارگیری…')}</p> :
           <Routes>
             <Route path="/" element={<Dashboard data={data}/>}/>
+            <Route path="/traffic" element={<Traffic/>}/>
             <Route path="/rules" element={<Routing rules={data.configuration.rules}/>}/>
             <Route path="/countries" element={<Countries data={data}/>}/>
             <Route path="/wireguard" element={<WireGuard data={data}/>}/>
