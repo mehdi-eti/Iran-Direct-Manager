@@ -84,7 +84,7 @@ Rules are evaluated in this order: exact IP, CIDR, exact domain, suffix, keyword
 
 The engine identifies domains using available connection metadata, including HTTP hostnames and TLS or QUIC server names. When an application hides its hostname or uses its own encrypted DNS, routing may fall back to IP, country, or default rules. Diagnostics predict the configured policy and do not verify the actual outbound used.
 
-Handshake status, traffic statistics, and DNS leak results are shown as unobserved or unavailable. Applying an active policy change can briefly interrupt connections while the engine restarts.
+Handshake status and DNS leak results are shown as unobserved. Traffic statistics count payload routed through the managed engine, excluding protocol overhead and traffic outside the engine; daily history begins when this version starts recording. Applying an active policy change can briefly interrupt connections while the engine restarts.
 
 ## Troubleshooting
 

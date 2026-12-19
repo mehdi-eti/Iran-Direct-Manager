@@ -45,7 +45,7 @@
     },
     "/statistics": {
       "get": {
-        "summary": "Traffic measurement availability",
+        "summary": "Engine traffic totals, recent rates and daily history",
         "responses": {
           "200": {
             "description": "Request completed"

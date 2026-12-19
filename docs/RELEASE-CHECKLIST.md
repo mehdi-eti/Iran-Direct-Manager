@@ -12,4 +12,4 @@
 - [ ] Install and uninstall in an isolated VM.
 - [ ] Verify traffic through a controlled dual-stack WireGuard peer, including Direct, VPN, Block, and DNS policy.
 - [ ] Verify unexpected termination, network changes, and suspend/resume in the same environment.
-- [ ] Add independent leak observation, traffic counters, and peer handshake telemetry.
+- [ ] Add independent leak observation and peer handshake telemetry; validate traffic counters against a controlled peer.
